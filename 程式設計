@@ -1,0 +1,52 @@
+import yfinance as yf
+import pandas as pd
+import matplotlib.pyplot as plt
+
+plt.rcParams['font.sans-serif'] = ['Microsoft JhengHei']
+plt.rcParams['axes.unicode_minus'] = False
+
+
+stock_id = "2330.TW"
+
+
+data = yf.download(stock_id, start="2024-01-01", end="2024-12-31")
+
+
+data["MA20"] = data["Close"].rolling(window=20).mean()
+
+
+data.to_csv("stock_data.csv", encoding="utf-8-sig")
+
+max_price = data["Close"].max()
+max_date = data["Close"].idxmax()
+
+min_price = data["Close"].min()
+min_date = data["Close"].idxmin()
+
+plt.figure()
+
+
+plt.plot(data.index, data["Close"], label="收盤價")
+
+plt.plot(data.index, data["MA20"], linestyle='--', label="20日平均")
+
+plt.scatter(max_date, max_price)
+plt.text(max_date, max_price, f'最高: {round(max_price,2)}')
+
+plt.scatter(min_date, min_price)
+plt.text(min_date, min_price, f'最低: {round(min_price,2)}')
+
+plt.title("台積電股價趨勢分析（含移動平均）")
+plt.xlabel("日期")
+plt.ylabel("價格")
+plt.legend()
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()
+
+avg_price = data["Close"].mean()
+
+print("\n📊 分析結果：")
+print(f"平均股價：{round(avg_price,2)}")
+print(f"最高股價：{max_price}")
+print(f"最低股價：{min_price}")
